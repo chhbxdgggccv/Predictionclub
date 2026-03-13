@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Elite Prediction Club AI</title>
+<style>
+body{
+    background:#020617; /* Black / dark background */
+    color:white;
+    font-family:Arial;
+    text-align:center;
+    margin:0;
+    padding:0;
+}
+.card{
+    background:#0f172a; /* Dark card background */
+    margin:10px auto;
+    padding:15px;
+    border-radius:12px;
+    width:95%;
+    max-width:900px;
+    box-shadow:0 0 10px #000;
+}
+.number{
+    font-size:50px;
+    font-weight:bold;
+    margin:10px;
+}
+.prediction-box{
+    background:#1e293b; /* Dark panel */
+    padding:15px;
+    border-radius:12px;
+    font-size:24px;
+    margin-bottom:10px;
+    font-weight:bold;
+    color:white;
+}
+table{
+    width:100%;
+    margin-top:10px;
+    border-collapse:collapse;
+    text-align:center;
+}
+td,th{
+    padding:6px;
+    border-bottom:1px solid #1e293b;
+}
+button.contact-btn{
+    background:#22c55e; /* Bright green */
+    color:#000;
+    font-weight:bold;
+    padding:15px 30px;
+    margin:10px;
+    border:none;
+    border-radius:12px;
+    font-size:20px;
+    cursor:pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+}
+button.contact-btn:hover{
+    opacity:0.9;
+    transform: scale(1.05);
+    transition: 0.2s;
+}
+.big{color:#22c55e;font-weight:bold;} /* BIG green */
+.small{color:#ef4444;font-weight:bold;} /* SMALL red */
+
+/* ===== Mobile Responsive ===== */
+@media (max-width: 600px) {
+    .number{
+        font-size:35px; /* smaller for mobile */
+    }
+    .prediction-box{
+        font-size:18px;
+        padding:10px;
+    }
+    button.contact-btn{
+        padding:12px 20px;
+        font-size:16px;
+    }
+    td, th{
+        padding:4px;
+        font-size:14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Contact button -->
+<div class="card">
+<button class="contact-btn" onclick="window.open('https://chat.whatsapp.com/Ha2e3UvRZuLKdsnhj8B1xa?mode=gi_t','_blank')">Contact Group</button>
+</div>
+
+<!-- Prediction panel -->
+<div class="card">
+<div id="prediction" class="prediction-box">Loading Prediction...</div>
+</div>
+
+<!-- Live Result -->
+<div class="card">
+<h2>LIVE RESULT</h2>
+<div id="number" class="number">-</div>
+<div id="bigsmall"></div>
+</div>
+
+<!-- Last Results -->
+<div class="card">
+<h2>LAST RESULTS</h2>
+<table id="history"></table>
+</div>
+
+<script>
+let api="https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json?pageSize=100";
+
+function analyze(){
+    fetch(api).then(r=>r.json()).then(data=>{
+        let list=data.data.list;
+
+        // Live Result
+        let latest=list[0].number;
+        document.getElementById("number").innerText=latest;
+        document.getElementById("bigsmall").innerText = latest>=5 ? "BIG" : "SMALL";
+        document.getElementById("bigsmall").className = latest>=5 ? "big" : "small";
+
+        // Prediction panel
+        let big=0, small=0;
+        list.forEach(r=>{if(r.number>=5) big++; else small++;});
+        let guess = big>=small ? "BIG" : "SMALL";
+        document.getElementById("prediction").innerHTML=`Next Guess: <span class="${guess.toLowerCase()}">${guess}</span>`;
+
+        // Last Results Table (last 20)
+        let table="";
+        list.slice(0,20).forEach(r=>{
+            let cls=r.number>=5 ? "big" : "small";
+            table+=`<tr><td>${r.issueNumber}</td><td class="${cls}">${r.number}</td></tr>`;
+        });
+        document.getElementById("history").innerHTML=table;
+
+    });
+}
+
+// Run every 10 seconds
+analyze();
+setInterval(analyze,10000);
+</script>
+
+</body>
+</html>
